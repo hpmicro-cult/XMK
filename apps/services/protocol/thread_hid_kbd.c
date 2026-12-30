@@ -12,13 +12,17 @@
 #include "usbd_core.h"
 
 static uint8_t keyboard_led[2];
+#if defined(JOYSTICK_ENABLE) || defined(XINPUT_ENABLE)
 static uint8_t xinput_rx_buf[32] = {0};
+#endif
 
 extern struct usbd_endpoint intf0_ep0_in;
 extern struct usbd_endpoint intf0_ep1_out;
 
+#if defined(JOYSTICK_ENABLE) || defined(XINPUT_ENABLE)
 extern struct usbd_endpoint intf2_ep0_in;
 extern struct usbd_endpoint intf2_ep1_out;
+#endif
 
 void intf0_ep0_in_cb(uint8_t busid, uint8_t ep, uint32_t size)
 {
@@ -34,6 +38,7 @@ void intf0_ep1_out_cb(uint8_t busid, uint8_t ep, uint32_t size)
     usbd_ep_start_read(busid, ep, (void *)&keyboard_led, 2);
 }
 
+#if defined(JOYSTICK_ENABLE) || defined(XINPUT_ENABLE)
 void intf2_ep0_in_cb(uint8_t busid, uint8_t ep, uint32_t size)
 {
     (void)busid;
@@ -47,6 +52,7 @@ void intf2_ep1_out_cb(uint8_t busid, uint8_t ep, uint32_t size)
     (void)size;
     usbd_ep_start_read(busid, ep, (void *)&xinput_rx_buf, 32);
 }
+#endif
 
 void hid_kbd_restart(void)
 {
@@ -55,7 +61,11 @@ void hid_kbd_restart(void)
 
     /* restart read usb endpoint for keyboard led */
     usbd_ep_start_read(USB_BUSID, intf0_ep1_out.ep_addr, (void *)&keyboard_led, 2);
-    usbd_ep_start_read(USB_BUSID, intf2_ep1_out.ep_addr, (void *)&xinput_rx_buf, 32);
+#if defined(JOYSTICK_ENABLE) || defined(XINPUT_ENABLE)
+    if (interface_usb_intf2_active()) {
+        usbd_ep_start_read(USB_BUSID, intf2_ep1_out.ep_addr, (void *)&xinput_rx_buf, 32);
+    }
+#endif
 }
 
 void thread_hid_kbd_entry(ULONG param)

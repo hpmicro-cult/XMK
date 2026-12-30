@@ -105,6 +105,7 @@ const char *qmk_build_date(void);
 #define FN_KEY_2 MO(MAC_FN)
 #endif
 #define RGB_MATRIX_ENABLE
+#define LAMPARRAY_ENABLE
 #define ANANLOG_MATRIX
 #define NKRO_ENABLE
 #define KEYMAP_RESET_ENABLE

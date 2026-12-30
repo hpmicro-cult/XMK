@@ -42,12 +42,38 @@
 #define USBD_MAX_POWER 0xfa
 #define USBD_LANGID_STRING 1033
 
+#ifdef LAMPARRAY_ENABLE
+#define USBD_LAMPARRAY_NUM_INTERFACES 1
+#define USBD_LAMPARRAY_INTERFACE_DESC_SIZE (9 + 9 + 7)
 #ifdef JOYSTICK_ENABLE
-#define USBD_CONFIG_DESCRIPTOR_SIZE (73 + 32)
+#define USBD_LAMPARRAY_CONFIG_INTERFACE_NUMBER 3
 #else
-#define USBD_CONFIG_DESCRIPTOR_SIZE (73)
+#define USBD_LAMPARRAY_CONFIG_INTERFACE_NUMBER 2
 #endif
-#define USBD_XINPUT_CONFIG_DESCRIPTOR_SIZE (73 + 40)
+#ifdef XINPUT_ENABLE
+#define USBD_LAMPARRAY_XINPUT_INTERFACE_NUMBER 3
+#else
+#define USBD_LAMPARRAY_XINPUT_INTERFACE_NUMBER 2
+#endif
+#else
+#define USBD_LAMPARRAY_NUM_INTERFACES 0
+#define USBD_LAMPARRAY_INTERFACE_DESC_SIZE 0
+#endif
+
+#ifdef JOYSTICK_ENABLE
+#define USBD_CONFIG_NUM_INTERFACES (3 + USBD_LAMPARRAY_NUM_INTERFACES)
+#define USBD_CONFIG_DESCRIPTOR_SIZE (73 + 32 + USBD_LAMPARRAY_INTERFACE_DESC_SIZE)
+#else
+#define USBD_CONFIG_NUM_INTERFACES (2 + USBD_LAMPARRAY_NUM_INTERFACES)
+#define USBD_CONFIG_DESCRIPTOR_SIZE (73 + USBD_LAMPARRAY_INTERFACE_DESC_SIZE)
+#endif
+#ifdef XINPUT_ENABLE
+#define USBD_XINPUT_CONFIG_DESCRIPTOR_SIZE (73 + 40 + USBD_LAMPARRAY_INTERFACE_DESC_SIZE)
+#define USBD_XINPUT_CONFIG_NUM_INTERFACES (3 + USBD_LAMPARRAY_NUM_INTERFACES)
+#else
+#define USBD_XINPUT_CONFIG_DESCRIPTOR_SIZE (73 + USBD_LAMPARRAY_INTERFACE_DESC_SIZE)
+#define USBD_XINPUT_CONFIG_NUM_INTERFACES (2 + USBD_LAMPARRAY_NUM_INTERFACES)
+#endif
 
 #define USBD_INTERVAL            0x01
 
@@ -94,6 +120,12 @@
 #define USBD_IF2_AL0_EP1_ADDR 0x01
 #define USBD_IF2_AL0_EP1_SIZE 0x20
 #define USBD_IF2_AL0_EP1_INTERVAL USBD_INTERVAL
+
+#ifdef LAMPARRAY_ENABLE
+#define USBD_LAMPARRAY_AL0_EP_IN_ADDR 0x84
+#define USBD_LAMPARRAY_AL0_EP_IN_SIZE 0x08
+#define USBD_LAMPARRAY_AL0_EP_IN_INTERVAL USBD_INTERVAL
+#endif
 #endif
 
 /*!< USBD HID CONFIG */
@@ -108,6 +140,146 @@
 #define USBD_IF0_AL0_HID_AND_XINPUT_REPORT_DESC_SIZE (233)
 #endif
 #define USBD_IF1_AL0_HID_REPORT_DESC_SIZE 34
+
+#ifdef LAMPARRAY_ENABLE
+/* Reference HID LampArray report descriptor (Usage Page 0x59).
+ * Feature report IDs 1..6: attributes, attributes request/response,
+ * multi-update, range-update, and array control. */
+const unsigned char usbd_hid_lamp_array_report_descriptor[] = {
+    0x05, 0x59,                   // USAGE_PAGE (Lighting And Illumination)
+    0x09, 0x01,                   // USAGE (LampArray)
+    0xA1, 0x01,                   // COLLECTION (Application)
+    // LampArrayAttributesReport (Report ID 1)
+    0x85, 0x01,                   //   REPORT_ID (1)
+    0x09, 0x02,                   //   USAGE (LampArrayAttributesReport)
+    0xA1, 0x02,                   //   COLLECTION (Logical)
+    0x09, 0x03,                   //     USAGE (LampCount)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0x00, 0x00, //     LOGICAL_MAXIMUM (65535)
+    0x75, 0x10,                   //     REPORT_SIZE (16)
+    0x95, 0x01,                   //     REPORT_COUNT (1)
+    0xB1, 0x03,                   //     FEATURE (Const,Var,Abs)
+    0x09, 0x04,                   //     USAGE (BoundingBoxWidthInMicrometers)
+    0x09, 0x05,                   //     USAGE (BoundingBoxHeightInMicrometers)
+    0x09, 0x06,                   //     USAGE (BoundingBoxDepthInMicrometers)
+    0x09, 0x07,                   //     USAGE (LampArrayKind)
+    0x09, 0x08,                   //     USAGE (MinUpdateIntervalInMicroseconds)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0xFF, 0x7F, //     LOGICAL_MAXIMUM (2147483647)
+    0x75, 0x20,                   //     REPORT_SIZE (32)
+    0x95, 0x05,                   //     REPORT_COUNT (5)
+    0xB1, 0x03,                   //     FEATURE (Const,Var,Abs)
+    0xC0,                         //   END_COLLECTION
+    // LampAttributesRequestReport (Report ID 2)
+    0x85, 0x02,                   //   REPORT_ID (2)
+    0x09, 0x20,                   //   USAGE (LampAttributesRequestReport)
+    0xA1, 0x02,                   //   COLLECTION (Logical)
+    0x09, 0x21,                   //     USAGE (LampId)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0x00, 0x00, //     LOGICAL_MAXIMUM (65535)
+    0x75, 0x10,                   //     REPORT_SIZE (16)
+    0x95, 0x01,                   //     REPORT_COUNT (1)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0xC0,                         //   END_COLLECTION
+    // LampAttributesResponseReport (Report ID 3)
+    0x85, 0x03,                   //   REPORT_ID (3)
+    0x09, 0x22,                   //   USAGE (LampAttributesResponseReport)
+    0xA1, 0x02,                   //   COLLECTION (Logical)
+    0x09, 0x21,                   //     USAGE (LampId)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0x00, 0x00, //     LOGICAL_MAXIMUM (65535)
+    0x75, 0x10,                   //     REPORT_SIZE (16)
+    0x95, 0x01,                   //     REPORT_COUNT (1)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0x09, 0x23,                   //     USAGE (PositionXInMicrometers)
+    0x09, 0x24,                   //     USAGE (PositionYInMicrometers)
+    0x09, 0x25,                   //     USAGE (PositionZInMicrometers)
+    0x09, 0x27,                   //     USAGE (UpdateLatencyInMicroseconds)
+    0x09, 0x26,                   //     USAGE (LampPurposes)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0xFF, 0x7F, //     LOGICAL_MAXIMUM (2147483647)
+    0x75, 0x20,                   //     REPORT_SIZE (32)
+    0x95, 0x05,                   //     REPORT_COUNT (5)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0x09, 0x28,                   //     USAGE (RedLevelCount)
+    0x09, 0x29,                   //     USAGE (GreenLevelCount)
+    0x09, 0x2A,                   //     USAGE (BlueLevelCount)
+    0x09, 0x2B,                   //     USAGE (IntensityLevelCount)
+    0x09, 0x2C,                   //     USAGE (IsProgrammable)
+    0x09, 0x2D,                   //     USAGE (InputBinding)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x25, 0xFF,                   //     LOGICAL_MAXIMUM (255)
+    0x75, 0x08,                   //     REPORT_SIZE (8)
+    0x95, 0x06,                   //     REPORT_COUNT (6)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0xC0,                         //   END_COLLECTION
+    // LampMultiUpdateReport (Report ID 4; 8 lamp slots, 32 channel bytes)
+    0x85, 0x04,                   //   REPORT_ID (4)
+    0x09, 0x50,                   //   USAGE (LampMultiUpdateReport)
+    0xA1, 0x02,                   //   COLLECTION (Logical)
+    0x09, 0x03,                   //     USAGE (LampCount)
+    0x09, 0x55,                   //     USAGE (LampUpdateFlags)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x25, 0x08,                   //     LOGICAL_MAXIMUM (8)
+    0x75, 0x08,                   //     REPORT_SIZE (8)
+    0x95, 0x02,                   //     REPORT_COUNT (2)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0x09, 0x21,                   //     USAGE (LampId)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0x00, 0x00, //     LOGICAL_MAXIMUM (65535)
+    0x75, 0x10,                   //     REPORT_SIZE (16)
+    0x95, 0x08,                   //     REPORT_COUNT (8)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0x09, 0x51,                   //     USAGE (RedUpdateChannel)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x26, 0xFF, 0x00,             //     LOGICAL_MAXIMUM (255)
+    0x75, 0x08,                   //     REPORT_SIZE (8)
+    0x95, 0x20,                   //     REPORT_COUNT (32)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0xC0,                         //   END_COLLECTION
+    // LampRangeUpdateReport (Report ID 5)
+    0x85, 0x05,                   //   REPORT_ID (5)
+    0x09, 0x60,                   //   USAGE (LampRangeUpdateReport)
+    0xA1, 0x02,                   //   COLLECTION (Logical)
+    0x09, 0x55,                   //     USAGE (LampUpdateFlags)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x25, 0x08,                   //     LOGICAL_MAXIMUM (8)
+    0x75, 0x08,                   //     REPORT_SIZE (8)
+    0x95, 0x01,                   //     REPORT_COUNT (1)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0x09, 0x61,                   //     USAGE (LampIdStart)
+    0x09, 0x62,                   //     USAGE (LampIdEnd)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x27, 0xFF, 0xFF, 0x00, 0x00, //     LOGICAL_MAXIMUM (65535)
+    0x75, 0x10,                   //     REPORT_SIZE (16)
+    0x95, 0x02,                   //     REPORT_COUNT (2)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0x09, 0x51,                   //     USAGE (RedUpdateChannel)
+    0x09, 0x52,                   //     USAGE (GreenUpdateChannel)
+    0x09, 0x53,                   //     USAGE (BlueUpdateChannel)
+    0x09, 0x54,                   //     USAGE (IntensityUpdateChannel)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x26, 0xFF, 0x00,             //     LOGICAL_MAXIMUM (255)
+    0x75, 0x08,                   //     REPORT_SIZE (8)
+    0x95, 0x04,                   //     REPORT_COUNT (4)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0xC0,                         //   END_COLLECTION
+    // LampArrayControlReport (Report ID 6)
+    0x85, 0x06,                   //   REPORT_ID (6)
+    0x09, 0x70,                   //   USAGE (LampArrayControlReport)
+    0xA1, 0x02,                   //   COLLECTION (Logical)
+    0x09, 0x71,                   //     USAGE (AutonomousMode)
+    0x15, 0x00,                   //     LOGICAL_MINIMUM (0)
+    0x25, 0x01,                   //     LOGICAL_MAXIMUM (1)
+    0x75, 0x08,                   //     REPORT_SIZE (8)
+    0x95, 0x01,                   //     REPORT_COUNT (1)
+    0xB1, 0x02,                   //     FEATURE (Data,Var,Abs)
+    0xC0,                         //   END_COLLECTION
+    0xC0,                         // END_COLLECTION
+};
+#define USBD_LAMPARRAY_HID_REPORT_DESC_SIZE ((uint16_t)sizeof(usbd_hid_lamp_array_report_descriptor))
+_Static_assert(sizeof(usbd_hid_lamp_array_report_descriptor) == 264, "Unexpected LampArray descriptor size");
+#endif
 
 #define HID_VALUE_16(v) ((uint8_t)(v & 0xFF)), ((uint8_t)(v >> 8))
 // clang-format off
@@ -136,11 +308,7 @@ unsigned char usbd_descriptor[] = {
     0x09,                                       /*!< bLength */
     0x02,                                       /*!< bDescriptorType */
     WBVAL(USBD_CONFIG_DESCRIPTOR_SIZE),         /*!< wTotalLength */
-#ifdef JOYSTICK_ENABLE
-    0x03,                                       /*!< bNumInterfaces */
-#else
-    0x02,                                       /*!< bNumInterfaces */
-#endif
+    USBD_CONFIG_NUM_INTERFACES,                 /*!< bNumInterfaces */
     0x01,                                       /*!< bConfigurationValue */
     0x00,                                       /*!< iConfiguration */
     0xa0,                                       /*!< bmAttributes */
@@ -243,6 +411,33 @@ unsigned char usbd_descriptor[] = {
     WBVAL(USBD_IF2_AL0_EP1_SIZE),               /*!< wMaxPacketSize */
     USBD_IF2_AL0_EP1_INTERVAL,                  /*!< bInterval */
 #endif
+#ifdef LAMPARRAY_ENABLE
+    /********************************************** Interface LampArray Alternate 0 Descriptor */
+    0x09,                                       /*!< bLength */
+    0x04,                                       /*!< bDescriptorType */
+    USBD_LAMPARRAY_CONFIG_INTERFACE_NUMBER,     /*!< bInterfaceNumber */
+    0x00,                                       /*!< bAlternateSetting */
+    0x01,                                       /*!< bNumEndpoints */
+    0x03,                                       /*!< bInterfaceClass (HID) */
+    0x00,                                       /*!< bInterfaceSubClass */
+    0x00,                                       /*!< bInterfaceProtocol */
+    0x00,                                       /*!< iInterface */
+    /********************************************** Class Specific Descriptor of HID */
+    0x09,                                       /*!< bLength */
+    0x21,                                       /*!< bDescriptorType */
+    WBVAL(USBD_HID_VERSION),                    /*!< bcdHID */
+    USBD_HID_COUNTRY_CODE,                      /*!< bCountryCode */
+    0x01,                                       /*!< bNumDescriptors */
+    0x22,                                       /*!< bDescriptorType */
+    WBVAL(USBD_LAMPARRAY_HID_REPORT_DESC_SIZE), /*!< wItemLength */
+    /********************************************** Endpoint IN Descriptor */
+    0x07,                                       /*!< bLength */
+    0x05,                                       /*!< bDescriptorType */
+    USBD_LAMPARRAY_AL0_EP_IN_ADDR,              /*!< bEndpointAddress */
+    0x03,                                       /*!< bmAttributes */
+    WBVAL(USBD_LAMPARRAY_AL0_EP_IN_SIZE),       /*!< wMaxPacketSize */
+    USBD_LAMPARRAY_AL0_EP_IN_INTERVAL,          /*!< bInterval */
+#endif
     /********************************************** Language ID String Descriptor */
     0x04,                                       /*!< bLength */
     0x03,                                       /*!< bDescriptorType */
@@ -311,7 +506,7 @@ unsigned char usbd_descriptor_xinput[] = {
     0x09,                                       /*!< bLength */
     0x02,                                       /*!< bDescriptorType */
     WBVAL(USBD_XINPUT_CONFIG_DESCRIPTOR_SIZE),         /*!< wTotalLength */
-    0x03,                                       /*!< bNumInterfaces */
+    USBD_XINPUT_CONFIG_NUM_INTERFACES,          /*!< bNumInterfaces */
     0x01,                                       /*!< bConfigurationValue */
     0x00,                                       /*!< iConfiguration */
     0xa0,                                       /*!< bmAttributes */
@@ -412,6 +607,33 @@ unsigned char usbd_descriptor_xinput[] = {
     0x03,                                       /*!< bmAttributes */
     WBVAL(USBD_IF2_AL0_EP1_SIZE),               /*!< wMaxPacketSize */
     USBD_IF2_AL0_EP1_INTERVAL,                  /*!< bInterval */
+#endif
+#ifdef LAMPARRAY_ENABLE
+    /********************************************** Interface LampArray Alternate 0 Descriptor */
+    0x09,                                       /*!< bLength */
+    0x04,                                       /*!< bDescriptorType */
+    USBD_LAMPARRAY_XINPUT_INTERFACE_NUMBER,     /*!< bInterfaceNumber */
+    0x00,                                       /*!< bAlternateSetting */
+    0x01,                                       /*!< bNumEndpoints */
+    0x03,                                       /*!< bInterfaceClass (HID) */
+    0x00,                                       /*!< bInterfaceSubClass */
+    0x00,                                       /*!< bInterfaceProtocol */
+    0x00,                                       /*!< iInterface */
+    /********************************************** Class Specific Descriptor of HID */
+    0x09,                                       /*!< bLength */
+    0x21,                                       /*!< bDescriptorType */
+    WBVAL(USBD_HID_VERSION),                    /*!< bcdHID */
+    USBD_HID_COUNTRY_CODE,                      /*!< bCountryCode */
+    0x01,                                       /*!< bNumDescriptors */
+    0x22,                                       /*!< bDescriptorType */
+    WBVAL(USBD_LAMPARRAY_HID_REPORT_DESC_SIZE), /*!< wItemLength */
+    /********************************************** Endpoint IN Descriptor */
+    0x07,                                       /*!< bLength */
+    0x05,                                       /*!< bDescriptorType */
+    USBD_LAMPARRAY_AL0_EP_IN_ADDR,              /*!< bEndpointAddress */
+    0x03,                                       /*!< bmAttributes */
+    WBVAL(USBD_LAMPARRAY_AL0_EP_IN_SIZE),       /*!< wMaxPacketSize */
+    USBD_LAMPARRAY_AL0_EP_IN_INTERVAL,          /*!< bInterval */
 #endif
     /********************************************** Language ID String Descriptor */
     0x04,                                       /*!< bLength */

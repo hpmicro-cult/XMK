@@ -29,6 +29,9 @@
 #include "rgb_matrix.h"
 #include "indicators_effect.h"
 #include "rgb_matrix_center.h"
+#ifdef LAMPARRAY_ENABLE
+#include "lamp_array.h"
+#endif
 #ifdef OPENRGB_ENABLE
 #include "openrgb.h"
 #endif
@@ -104,6 +107,20 @@ static last_hit_t last_hit_buffer;
 #endif // RGB_MATRIX_KEYREACTIVE_ENABLED
 
 uint8_t rgb_regions[RGB_MATRIX_LED_COUNT];
+#ifdef LAMPARRAY_ENABLE
+/* Packed R,G,B per LED. 32-bit aligned stores keep the mirror coherent when
+ * the LampArray ISR snapshots colors on the host/autonomous transition. */
+static volatile uint32_t rgb_matrix_rendered_colors[RGB_MATRIX_LED_COUNT];
+static bool              rgb_matrix_host_mode_active;
+#ifdef RGB_MATRIX_DRIVER_SHUTDOWN_ENABLE
+static bool rgb_matrix_host_force_render = true;
+#endif
+
+static uint32_t rgb_matrix_pack_color(uint8_t red, uint8_t green, uint8_t blue)
+{
+    return (uint32_t)red | ((uint32_t)green << 8) | ((uint32_t)blue << 16);
+}
+#endif
 
 EECONFIG_DEBOUNCE_HELPER(rgb_matrix, EECONFIG_RGB_MATRIX, rgb_matrix_config);
 
@@ -180,18 +197,88 @@ void rgb_matrix_update_pwm_buffers(void)
 
 void rgb_matrix_set_color(int index, uint8_t red, uint8_t green, uint8_t blue)
 {
+#ifdef LAMPARRAY_ENABLE
+    if (lamp_array_is_host_mode()) {
+        return;
+    }
+    if (index >= 0 && index < RGB_MATRIX_LED_COUNT) {
+        rgb_matrix_rendered_colors[index] = rgb_matrix_pack_color(red, green, blue);
+    }
+#endif
     rgb_matrix_driver.set_color(index, red, green, blue);
 }
 
 void rgb_matrix_set_color_all(uint8_t red, uint8_t green, uint8_t blue)
 {
+#ifdef LAMPARRAY_ENABLE
+    if (lamp_array_is_host_mode()) {
+        return;
+    }
+    uint32_t packed = rgb_matrix_pack_color(red, green, blue);
+    for (uint16_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
+        rgb_matrix_rendered_colors[i] = packed;
+    }
+#endif
     rgb_matrix_driver.set_color_all(red, green, blue);
 }
+
+#ifdef LAMPARRAY_ENABLE
+void rgb_matrix_get_rendered_color(int index, uint8_t *red, uint8_t *green, uint8_t *blue)
+{
+    if (index < 0 || index >= RGB_MATRIX_LED_COUNT || !red || !green || !blue) {
+        if (red) {
+            *red = 0;
+        }
+        if (green) {
+            *green = 0;
+        }
+        if (blue) {
+            *blue = 0;
+        }
+        return;
+    }
+    uint32_t packed = rgb_matrix_rendered_colors[index];
+    *red = (uint8_t)(packed & 0xFFU);
+    *green = (uint8_t)((packed >> 8) & 0xFFU);
+    *blue = (uint8_t)((packed >> 16) & 0xFFU);
+}
+
+static void rgb_matrix_host_render(void)
+{
+#ifdef RGB_MATRIX_DRIVER_SHUTDOWN_ENABLE
+    if (rgb_matrix_is_driver_shutdown()) {
+        rgb_matrix_host_force_render = true;
+        return;
+    }
+    bool force = rgb_matrix_host_force_render;
+    rgb_matrix_host_force_render = false;
+#else
+    bool force = false;
+#endif
+    uint8_t active_buffer = lamp_array_get_active_buffer();
+
+    for (uint16_t i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
+        uint8_t red;
+        uint8_t green;
+        uint8_t blue;
+
+        lamp_array_get_host_color(active_buffer, i, &red, &green, &blue);
+        uint32_t packed = rgb_matrix_pack_color(red, green, blue);
+        if (force || rgb_matrix_rendered_colors[i] != packed) {
+            rgb_matrix_driver.set_color((int)i, red, green, blue);
+            rgb_matrix_rendered_colors[i] = packed;
+        }
+    }
+    /* Flush even without changes so a pending buffer survives a driver that
+     * was not ready yet, or one that was re-enabled after USB resume. */
+    rgb_matrix_update_pwm_buffers();
+}
+#endif
 
 void rgb_matrix_region_set_color(uint8_t region, int index, uint8_t red, uint8_t green, uint8_t blue)
 {
     if (rgb_regions[index] == region) {
-        rgb_matrix_driver.set_color(index, red, green, blue);
+        rgb_matrix_set_color(index, red, green, blue);
     }
 }
 
@@ -470,6 +557,23 @@ static void rgb_task_flush(uint8_t effect, bool timeout)
 void rgb_matrix_task(void)
 {
     rgb_task_timers();
+
+#ifdef LAMPARRAY_ENABLE
+    bool host_mode = lamp_array_is_host_mode();
+    if (host_mode != rgb_matrix_host_mode_active) {
+        rgb_matrix_host_mode_active = host_mode;
+        rgb_task_state = STARTING;
+        if (!host_mode) {
+            rgb_last_effect = UINT8_MAX;
+        }
+    }
+    if (host_mode) {
+        if (!suspend_state) {
+            rgb_matrix_host_render();
+        }
+        return;
+    }
+#endif
 
     bool timeout_state = rgb_matrix_get_timeout_state();
 

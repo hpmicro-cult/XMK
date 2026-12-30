@@ -11,6 +11,7 @@
 #include "usbd_core.h"
 #include "usbd_hid.h"
 #include "rgb_matrix.h"
+#include "lamp_array.h"
 #include "SideLed_common.h"
 #include "usb_8k_report_rate.h"
 
@@ -33,6 +34,9 @@ void interface_usbd_evt_cb(uint8_t busid, uint8_t event)
             LOG_W("RESET\r\n");
             interface_usb_idle = 0;
             interface_usb_protocol = 1;
+#ifdef LAMPARRAY_ENABLE
+            lamp_array_reset();
+#endif
             tx_event_flags_set(&eventflags_usb, 0, TX_AND);
             break;
         case USBD_EVENT_SOF:
@@ -44,6 +48,9 @@ void interface_usbd_evt_cb(uint8_t busid, uint8_t event)
             break;
         case USBD_EVENT_DISCONNECTED:
             LOG_W("DISCONNECTED\r\n");
+#ifdef LAMPARRAY_ENABLE
+            lamp_array_reset();
+#endif
             break;
         case USBD_EVENT_RESUME:
             LOG_RE("RESUME\r\n");
@@ -90,6 +97,9 @@ void interface_usbd_evt_cb(uint8_t busid, uint8_t event)
             break;
         case USBD_EVENT_DEINIT:
             LOG_W("DEINIT\r\n");
+#ifdef LAMPARRAY_ENABLE
+            lamp_array_reset();
+#endif
             break;
         case USBD_EVENT_SEND_COMPLETE:
             //        sof_cnt_clear(busid);

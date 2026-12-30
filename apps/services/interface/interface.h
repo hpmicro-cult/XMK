@@ -297,6 +297,7 @@ static inline uint16_t KEYCODE2CONSUMER(uint16_t key)
 }
 
 extern int interface_usb_init(void);
+extern bool interface_usb_intf2_active(void);
 
 extern bool interface_get_protocol(void);
 

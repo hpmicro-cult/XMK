@@ -265,6 +265,7 @@ sdk_inc(services/interface)
 sdk_inc(services/joystick)
 sdk_app_src(services/joystick/joystick.c)
 sdk_app_src(services/interface/interface_usb.c)
+sdk_app_src(services/interface/lamp_array.c)
 sdk_app_src(services/interface/acto_interface.c)
 
 sdk_inc(services/keyboard)
