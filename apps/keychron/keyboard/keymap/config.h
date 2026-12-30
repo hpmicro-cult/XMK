@@ -79,19 +79,11 @@ enum layers {
 #define DEFAULT_BASE_LAYER_STATE DEFAULT_WIN_BASE_LAYER_STATE
 #endif
 
-// Format the compiler's build date and time as YYYY-MM-DD-HH:MM:SS.
-#define GET_BUILD_DATE() ({                                             \
-    static char formatted_date[20];                                     \
-    const char* months = "JanFebMarAprMayJunJulAugSepOctNovDec";        \
-    char month[4];                                                      \
-    int day, year, month_index;                                         \
-    sscanf(__DATE__, "%s %d %d", month, &day, &year);                   \
-    month_index = (strstr(months, month) - months) / 3 + 1;             \
-    snprintf(formatted_date, sizeof(formatted_date),                    \
-             "%04d-%02d-%02d-%s", year, month_index, day, __TIME__);    \
-    formatted_date;                                                     \
-})
-#define QMK_BUILDDATE           GET_BUILD_DATE()
+// Format the compiler's build date and time as YYYY-MM-DD-HH:MM:SS without libc formatting.
+#ifndef QMK_BUILDDATE
+const char *qmk_build_date(void);
+#define QMK_BUILDDATE           qmk_build_date()
+#endif
 #define DEVICE_VER              KB_DEVICE_VER
 #define PROTOCOL_VERSION        0x04
 #define MISC_PROTOCOL_VERSION   0x0004
@@ -104,10 +96,10 @@ enum layers {
 #define WDG_ENABLE
 #define VIA_ENABLE
 #define DYNAMIC_KEYMAP_ENABLE
-#define FACTORY_TEST_ENABLE
-#ifdef KB_FACTORY_TEST_EXIT_REQUIRES_FN
-#define FACTORY_TEST_EXIT_REQUIRES_FN
-#endif
+// #define FACTORY_TEST_ENABLE
+// #ifdef KB_FACTORY_TEST_EXIT_REQUIRES_FN
+// #define FACTORY_TEST_EXIT_REQUIRES_FN
+// #endif
 #define FN_KEY_1 MO(WIN_FN)
 #ifndef KB_WIN_ONLY
 #define FN_KEY_2 MO(MAC_FN)
@@ -119,7 +111,7 @@ enum layers {
 #define RESERVED_KEYCODE_RANGE
 #define BOOTLOADER_TRIGGER_ENABLE
 // #define DYNAMIC_DEBOUNCE_ENABLE
-#define REMOTE_FACTORY_RESET_ENABLE
+// #define REMOTE_FACTORY_RESET_ENABLE
 #define SETTINGS_CHANGED_NOTIFY_ENABLE
 // Use the MCU's unique hardware ID as the USB serial number.
 #define SERIAL_NUMBER_USE_HARDWARE_ID
@@ -128,7 +120,7 @@ enum layers {
 
 #define APDAPTIVE_NKRO_ENABLE
 #define HSUSB_8K_ENABLE
-#define FACTORY_TEST_SEND_ENABLE
+// #define FACTORY_TEST_SEND_ENABLE
 #define DKR_ENABLE
 #define TURBO_ENABLE
 
@@ -136,13 +128,13 @@ enum layers {
 #define REPEAT_KEY_ENABLE
 #endif
 /*********************************joystick macro**********************************/
-#define JOYSTICK_ENABLE
-#ifdef JOYSTICK_ENABLE
-#define JOYSTICK_AXIS_COUNT 6
-#define JOYSTICK_BUTTON_COUNT 16
-#endif
+// #define JOYSTICK_ENABLE
+// #ifdef JOYSTICK_ENABLE
+// #define JOYSTICK_AXIS_COUNT 6
+// #define JOYSTICK_BUTTON_COUNT 16
+// #endif
 
-#define XINPUT_ENABLE
+// #define XINPUT_ENABLE
 /**************************************end*****************************************/
 
 #define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_CYCLE_LEFT_RIGHT
@@ -341,7 +333,7 @@ enum layers {
 #define OPENRGB_ENABLE
 #else
 #define KEYCHRON_RGB_ENABLE
-#define RETAIL_DEMO_ENABLE
+// #define RETAIL_DEMO_ENABLE
 #endif
 #define RGB_MATRIX_CUSTOM_KB
 
@@ -568,9 +560,9 @@ enum layers {
 #ifdef KB_TEMPERATURE_DRIFT_DEFERRED_MS
 #define TEMPERATURE_DRIFT_DEFERRED_MS              KB_TEMPERATURE_DRIFT_DEFERRED_MS
 #endif
-#ifdef KB_TEMPERATURE_DRIFT_LOG_ENABLE
-#define TEMPERATURE_DRIFT_LOG_ENABLE
-#endif
+// #ifdef KB_TEMPERATURE_DRIFT_LOG_ENABLE
+// #define TEMPERATURE_DRIFT_LOG_ENABLE
+// #endif
 #ifdef KB_TEMPERATURE_DRIFT_LOG_INTERVAL_MS
 #define TEMPERATURE_DRIFT_LOG_INTERVAL_MS          KB_TEMPERATURE_DRIFT_LOG_INTERVAL_MS
 #endif

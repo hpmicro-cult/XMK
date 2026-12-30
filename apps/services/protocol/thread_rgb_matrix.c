@@ -10,7 +10,6 @@
 #include "rgb_matrix.h"
 #include "timer.h"
 #include "eeconfig.h"
-#include "factory_test.h"
 #include "led.h"
 #include "SideLed_common.h"
 #define RGB_MATRIX_TASK_INTERVAL_MS 5 // ~60 FPS (16ms)

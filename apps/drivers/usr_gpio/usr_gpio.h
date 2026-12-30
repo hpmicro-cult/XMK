@@ -19,6 +19,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "hpm_common.h"
 #include "hpm_gpio_regs.h"
 
 typedef struct {

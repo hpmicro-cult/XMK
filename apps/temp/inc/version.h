@@ -9,4 +9,7 @@
 #pragma once
 
 #define QMK_VERSION     "0.0.1"
-#define QMK_BUILDDATE   "2025-01-01-00:00:00"
+#ifndef QMK_BUILDDATE
+const char *qmk_build_date(void);
+#define QMK_BUILDDATE   qmk_build_date()
+#endif

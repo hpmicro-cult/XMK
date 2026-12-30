@@ -14,7 +14,7 @@
 
 /* ================ USB common Configuration ================ */
 
-#define CONFIG_USB_PRINTF(...) printf(__VA_ARGS__)
+#define CONFIG_USB_PRINTF(...) ((void)0)
 
 #define usb_malloc(size) malloc(size)
 #define usb_free(ptr)    free(ptr)

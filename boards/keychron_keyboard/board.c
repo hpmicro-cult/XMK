@@ -109,6 +109,7 @@ void board_init_console(void)
 #endif
 }
 
+#if BOARD_SHOW_BANNER
 void board_print_banner(void)
 {
     const uint8_t banner[] = "\n"
@@ -127,7 +128,9 @@ void board_print_banner(void)
 #endif
     printf("%s", banner);
 }
+#endif
 
+#if BOARD_SHOW_CLOCK
 void board_print_clock_freq(void)
 {
     printf("==============================\n");
@@ -139,6 +142,7 @@ void board_print_clock_freq(void)
     printf("xpi0:\t\t %luHz\n", clock_get_frequency(clock_xpi0));
     printf("==============================\n");
 }
+#endif
 
 void board_init(void)
 {

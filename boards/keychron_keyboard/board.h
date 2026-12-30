@@ -88,10 +88,10 @@
 #define BOARD_APP_OPAMP HPM_OPAMP0
 
 #ifndef BOARD_SHOW_CLOCK
-#define BOARD_SHOW_CLOCK 1
+#define BOARD_SHOW_CLOCK 0
 #endif
 #ifndef BOARD_SHOW_BANNER
-#define BOARD_SHOW_BANNER 1
+#define BOARD_SHOW_BANNER 0
 #endif
 
 /* FreeRTOS Definitions */

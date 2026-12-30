@@ -103,8 +103,12 @@ int protocol_init(void)
     KBD_ASSERT_ZERO_FUNC(protocol_pre_init());
     tx_thread_resume(&thread_usb_evt);
     tx_thread_resume(&thread_hid_kbd);
+#ifdef XINPUT_ENABLE
     tx_thread_resume(&thread_xinput);
+#endif
+#ifdef JOYSTICK_ENABLE
     tx_thread_resume(&thread_joystick);
+#endif
     tx_thread_resume(&thread_hid_raw);
 
     KBD_ASSERT_ZERO_FUNC(keyboard_init());

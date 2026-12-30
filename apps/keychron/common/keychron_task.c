@@ -138,9 +138,9 @@ void keychron_task(void)
     action_mouse_task();
     space_cadet_task();
 
-    factory_test_indicator();
-
+#ifdef RETAIL_DEMO_ENABLE
     retail_demo_task();
+#endif
 
 #ifdef MACRO_REPEAT_ENABLE
     macro_repeat_task();

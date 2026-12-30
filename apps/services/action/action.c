@@ -455,8 +455,6 @@ void tap_code(uint8_t code)
     tap_code_delay(code, code == KC_CAPS_LOCK ? TAP_HOLD_CAPS_DELAY : TAP_CODE_DELAY);
 }
 
-#include "factory_test.h"
-
 static bool process_bootloader(uint16_t keycode, keyrecord_t *record)
 {
     if (keycode != SK_BOOTLOADER) {

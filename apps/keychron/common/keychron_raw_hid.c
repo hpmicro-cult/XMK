@@ -152,6 +152,53 @@ void get_support_feature(uint8_t *data)
     memcpy(&data[i], &features, sizeof(features));
 }
 
+const char *qmk_build_date(void)
+{
+    static char formatted_date[20];
+    static int initialized;
+
+    if (!initialized) {
+        static const char months[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
+        const char *date = __DATE__;
+        const char *time = __TIME__;
+        int month = 1;
+
+        for (int i = 0; i < 12; i++) {
+            if (date[0] == months[i * 3] && date[1] == months[i * 3 + 1] && date[2] == months[i * 3 + 2]) {
+                month = i + 1;
+                break;
+            }
+        }
+
+        int day = (date[4] == ' ' ? 0 : date[4] - '0') * 10 + (date[5] - '0');
+        int year = (date[7] - '0') * 1000 + (date[8] - '0') * 100 + (date[9] - '0') * 10 + (date[10] - '0');
+
+        formatted_date[0] = '0' + year / 1000;
+        formatted_date[1] = '0' + (year / 100) % 10;
+        formatted_date[2] = '0' + (year / 10) % 10;
+        formatted_date[3] = '0' + year % 10;
+        formatted_date[4] = '-';
+        formatted_date[5] = '0' + month / 10;
+        formatted_date[6] = '0' + month % 10;
+        formatted_date[7] = '-';
+        formatted_date[8] = '0' + day / 10;
+        formatted_date[9] = '0' + day % 10;
+        formatted_date[10] = '-';
+        formatted_date[11] = time[0];
+        formatted_date[12] = time[1];
+        formatted_date[13] = time[2];
+        formatted_date[14] = time[3];
+        formatted_date[15] = time[4];
+        formatted_date[16] = time[5];
+        formatted_date[17] = time[6];
+        formatted_date[18] = time[7];
+        formatted_date[19] = '\0';
+        initialized = 1;
+    }
+
+    return formatted_date;
+}
+
 void get_firmware_version(uint8_t *data)
 {
     uint8_t i = 0;

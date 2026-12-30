@@ -130,89 +130,70 @@ extern void error_handler(void);
 
 #else
 
-#define KBD_CALL_ERROR()                    \
-    do                                      \
-    {                                       \
-        printf("(Call Error Handler)\r\n"); \
-        error_handler();                    \
+#define KBD_CALL_ERROR() \
+    do                   \
+    {                    \
+        error_handler(); \
     } while (0)
 
-#define KBD_ASSERT_PARAM_MESSAGE(x, ...)                                            \
-    do                                                                              \
-    {                                                                               \
-        if ((uint32_t)(x) == 0)                                                     \
-        {                                                                           \
-            printf(__VA_ARGS__);                                                    \
-            printf(" at %s:%d\r\n", __FILE__, __LINE__);                            \
-            printf(" " ASSERT_EXPR #x ASSERT_VALUE " = false" ASSERT_RESET "\r\n"); \
-            error_handler();                                                        \
-        }                                                                           \
+#define KBD_ASSERT_PARAM_MESSAGE(x, ...) \
+    do                                   \
+    {                                    \
+        if ((uint32_t)(x) == 0)          \
+        {                                \
+            error_handler();             \
+        }                                \
     } while (0)
 
-#define KBD_ASSERT_FUNC_MESSAGE(x, ...)                                             \
-    do                                                                              \
-    {                                                                               \
-        if ((uint32_t)(x) == 0)                                                     \
-        {                                                                           \
-            printf(__VA_ARGS__);                                                    \
-            printf(" at %s:%d\r\n", __FILE__, __LINE__);                            \
-            printf(" " ASSERT_EXPR #x ASSERT_VALUE " = false" ASSERT_RESET "\r\n"); \
-            error_handler();                                                        \
-        }                                                                           \
+#define KBD_ASSERT_FUNC_MESSAGE(x, ...) \
+    do                                  \
+    {                                   \
+        if ((uint32_t)(x) == 0)         \
+        {                               \
+            error_handler();            \
+        }                               \
     } while (0)
 
-#define KBD_ASSERT_ZERO_PARAM_MESSAGE(x, ...)                                        \
-    do                                                                               \
-    {                                                                                \
-        int _x = (int)(x);                                                           \
-        if (!_x == 0)                                                                \
-        {                                                                            \
-            printf(__VA_ARGS__);                                                     \
-            printf(" at %s:%d\r\n", __FILE__, __LINE__);                             \
-            printf(" " ASSERT_EXPR #x ASSERT_VALUE " = %d" ASSERT_RESET "\r\n", _x); \
-            error_handler();                                                         \
-        }                                                                            \
+#define KBD_ASSERT_ZERO_PARAM_MESSAGE(x, ...) \
+    do                                        \
+    {                                         \
+        int _x = (int)(x);                    \
+        if (!_x == 0)                         \
+        {                                     \
+            error_handler();                  \
+        }                                     \
     } while (0)
 
-#define KBD_ASSERT_ZERO_FUNC_MESSAGE(x, ...)                                         \
-    do                                                                               \
-    {                                                                                \
-        int _x = (int)(x);                                                           \
-        if (!_x == 0)                                                                \
-        {                                                                            \
-            printf(__VA_ARGS__);                                                     \
-            printf(" at %s:%d\r\n", __FILE__, __LINE__);                             \
-            printf(" " ASSERT_EXPR #x ASSERT_VALUE " = %d" ASSERT_RESET "\r\n", _x); \
-            error_handler();                                                         \
-        }                                                                            \
+#define KBD_ASSERT_ZERO_FUNC_MESSAGE(x, ...) \
+    do                                       \
+    {                                        \
+        int _x = (int)(x);                   \
+        if (!_x == 0)                        \
+        {                                    \
+            error_handler();                 \
+        }                                    \
     } while (0)
 
-#define KBD_ASSERT_EQUAL_PARAM_MESSAGE(val, x, ...)                                                                               \
-    do                                                                                                                            \
-    {                                                                                                                             \
-        int _val = (int)(val);                                                                                                    \
-        int _x = (int)(x);                                                                                                        \
-        if (_val != _x)                                                                                                           \
-        {                                                                                                                         \
-            printf(__VA_ARGS__);                                                                                                  \
-            printf(" at %s:%d\r\n", __FILE__, __LINE__);                                                                          \
-            printf(" " ASSERT_EXPR #val " == " #x ASSERT_VALUE " but " #val " = %d , " #x " = %d" ASSERT_RESET "\r\n", _val, _x); \
-            error_handler();                                                                                                      \
-        }                                                                                                                         \
+#define KBD_ASSERT_EQUAL_PARAM_MESSAGE(val, x, ...) \
+    do                                              \
+    {                                               \
+        int _val = (int)(val);                      \
+        int _x = (int)(x);                          \
+        if (_val != _x)                             \
+        {                                           \
+            error_handler();                        \
+        }                                           \
     } while (0)
 
-#define KBD_ASSERT_EQUAL_FUNC_MESSAGE(val, x, ...)                                                                                \
-    do                                                                                                                            \
-    {                                                                                                                             \
-        int _val = (int)(val);                                                                                                    \
-        int _x = (int)(x);                                                                                                        \
-        if (_val != _x)                                                                                                           \
-        {                                                                                                                         \
-            printf(__VA_ARGS__);                                                                                                  \
-            printf(" at %s:%d\r\n", __FILE__, __LINE__);                                                                          \
-            printf(" " ASSERT_EXPR #val " == " #x ASSERT_VALUE " but " #val " = %d , " #x " = %d" ASSERT_RESET "\r\n", _val, _x); \
-            error_handler();                                                                                                      \
-        }                                                                                                                         \
+#define KBD_ASSERT_EQUAL_FUNC_MESSAGE(val, x, ...) \
+    do                                             \
+    {                                              \
+        int _val = (int)(val);                     \
+        int _x = (int)(x);                         \
+        if (_val != _x)                            \
+        {                                          \
+            error_handler();                       \
+        }                                          \
     } while (0)
 
 #endif

@@ -115,6 +115,7 @@ void thread_hid_kbd_entry(ULONG param)
     }
 }
 
+#ifdef JOYSTICK_ENABLE
 void thread_joystick_entry(ULONG param)
 {
     (void)param;
@@ -144,7 +145,9 @@ void thread_joystick_entry(ULONG param)
         KBD_ASSERT_ZERO_FUNC(tx_block_release(report));
     }
 }
+#endif
 
+#ifdef XINPUT_ENABLE
 void thread_xinput_entry(ULONG param)
 {
     (void)param;
@@ -178,6 +181,7 @@ void thread_xinput_entry(ULONG param)
         KBD_ASSERT_ZERO_FUNC(tx_block_release(report));
     }
 }
+#endif
 
 uint8_t usb_report_keyboard_led(void)
 {

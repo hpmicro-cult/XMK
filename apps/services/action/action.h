@@ -39,6 +39,7 @@ extern void tap_code(uint8_t code);
 
 bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record);
 bool pre_process_record_user(uint16_t keycode, keyrecord_t *record);
+bool process_record_kb(uint16_t keycode, keyrecord_t *record);
 
 extern void action_send_keyboard_report(void);
 extern void action_send_system_report(uint16_t usage);

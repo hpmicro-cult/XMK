@@ -19,23 +19,35 @@ SDK_DECLARE_EXT_ISR_M(BOARD_CONSOLE_UART_IRQ, shell_uart_isr)
 TX_THREAD thread_main;
 TX_THREAD thread_usb_evt;
 TX_THREAD thread_hid_kbd;
+#ifdef XINPUT_ENABLE
 TX_THREAD thread_xinput;
+#endif
+#ifdef JOYSTICK_ENABLE
 TX_THREAD thread_joystick;
+#endif
 TX_THREAD thread_hid_raw;
 TX_THREAD thread_rgb_matrix;
 
 TX_QUEUE queue_usb_evt;
 TX_QUEUE queue_susp_evt;
 TX_QUEUE queue_hid_kbd;
+#ifdef XINPUT_ENABLE
 TX_QUEUE queue_xinput;
+#endif
+#ifdef JOYSTICK_ENABLE
 TX_QUEUE queue_joystick;
+#endif
 TX_QUEUE queue_hid_raw_in;
 TX_QUEUE queue_hid_raw_out;
 TX_QUEUE queue_action;
 
 TX_BLOCK_POOL blockpool_hid_kbd;
+#ifdef XINPUT_ENABLE
 TX_BLOCK_POOL blockpool_xinput;
+#endif
+#ifdef JOYSTICK_ENABLE
 TX_BLOCK_POOL blockpool_joystick;
+#endif
 TX_BLOCK_POOL blockpool_hid_raw_in;
 TX_BLOCK_POOL blockpool_hid_raw_out;
 
@@ -46,31 +58,47 @@ TX_SEMAPHORE semaphore_sof;
 #define THREAD_MAIN_PRIORITY 16
 #define THREAD_USB_EVT_PRIORITY 2
 #define THREAD_HID_KBD_PRIORITY 3
+#ifdef XINPUT_ENABLE
 #define THREAD_XINPUT_PRIORITY 4
+#endif
+#ifdef JOYSTICK_ENABLE
 #define THREAD_JOYSTICK_PRIORITY 4
+#endif
 #define THREAD_HID_RAW_PRIORITY 7
 #define THREAD_RGB_MATRIX_PRIORITY 15
 
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_main_stack[5096];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_usb_evt_stack[2048];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_hid_kbd_stack[2048];
+#ifdef XINPUT_ENABLE
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_xinput_stack[1024];
+#endif
+#ifdef JOYSTICK_ENABLE
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_joystick_stack[1024];
+#endif
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_hid_raw_stack[2048];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t thread_rgb_matrix_stack[1024];
 
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_usb_evt_pool[16];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_susp_evt_pool[16];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_hid_kbd_pool[64];
+#ifdef XINPUT_ENABLE
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_xinput_pool[64];
+#endif
+#ifdef JOYSTICK_ENABLE
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_joystick_pool[64];
+#endif
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_hid_raw_in_pool[64];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_hid_raw_out_pool[64];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) ULONG queue_action_pool[256];
 
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t blockpool_hid_kbd_pool[64 * (32 + sizeof(void *))];
+#ifdef XINPUT_ENABLE
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t blockpool_xinput_pool[64 * (32 + sizeof(void *))];
+#endif
+#ifdef JOYSTICK_ENABLE
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t blockpool_joystick_pool[16 * (32 + sizeof(void *))];
+#endif
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram",
                                     4) uint8_t blockpool_hid_raw_in_pool[64 * (HID_RAW_USAGE_IN_SIZE + sizeof(void *))];
 static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t
@@ -79,15 +107,18 @@ static ATTR_PLACE_AT_WITH_ALIGNMENT(".fast_ram", 4) uint8_t
 extern void thread_main_entry(ULONG param);
 extern void thread_usb_evt_entry(ULONG param);
 extern void thread_hid_kbd_entry(ULONG param);
+#ifdef XINPUT_ENABLE
 extern void thread_xinput_entry(ULONG param);
+#endif
+#ifdef JOYSTICK_ENABLE
 extern void thread_joystick_entry(ULONG param);
+#endif
 extern void thread_hid_raw_entry(ULONG param);
 extern void thread_rgb_matrix_entry(ULONG param);
 
 int main(void)
 {
     board_init();
-    printf("Build:%s\r\n", __TIMESTAMP__);
     tx_kernel_enter();
 }
 
@@ -117,11 +148,15 @@ void tx_application_define(void *first_unused_memory)
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS, tx_queue_create(&queue_hid_kbd, "queue hid kbd", 1, /* 1 word */
                                                       queue_hid_kbd_pool, sizeof(queue_hid_kbd_pool)));
 
+#ifdef XINPUT_ENABLE
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS, tx_queue_create(&queue_xinput, "queue xinput", 1, /* 1 word */
                                                       queue_xinput_pool, sizeof(queue_xinput_pool)));
+#endif
 
+#ifdef JOYSTICK_ENABLE
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS, tx_queue_create(&queue_joystick, "queue joystick", 1, /* 1 word */
                                                       queue_joystick_pool, sizeof(queue_joystick_pool)));
+#endif
 
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS, tx_queue_create(&queue_hid_raw_in, "queue hid raw in", 1, /* 1 word */
                                                       queue_hid_raw_in_pool, sizeof(queue_hid_raw_in_pool)));
@@ -135,12 +170,16 @@ void tx_application_define(void *first_unused_memory)
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS, tx_block_pool_create(&blockpool_hid_kbd, "blockpool hid kbd", 32, /* block size */
                                                            blockpool_hid_kbd_pool, sizeof(blockpool_hid_kbd_pool)));
 
+#ifdef XINPUT_ENABLE
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS, tx_block_pool_create(&blockpool_xinput, "blockpool xinput", 32, /* block size */
                                                            blockpool_xinput_pool, sizeof(blockpool_xinput_pool)));
+#endif
 
+#ifdef JOYSTICK_ENABLE
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS,
                           tx_block_pool_create(&blockpool_joystick, "blockpool joystick", 32, /* block size */
                                                blockpool_joystick_pool, sizeof(blockpool_joystick_pool)));
+#endif
 
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS,
                           tx_block_pool_create(&blockpool_hid_raw_in, "blockpool hid raw in",
@@ -171,15 +210,19 @@ void tx_application_define(void *first_unused_memory)
                                            thread_hid_kbd_stack, sizeof(thread_hid_kbd_stack), THREAD_HID_KBD_PRIORITY,
                                            THREAD_HID_KBD_PRIORITY, TX_NO_TIME_SLICE, TX_DONT_START));
 
+#ifdef XINPUT_ENABLE
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS,
                           tx_thread_create(&thread_xinput, "thread xinput", thread_xinput_entry, 0, /* param */
                                            thread_xinput_stack, sizeof(thread_xinput_stack), THREAD_XINPUT_PRIORITY,
                                            THREAD_XINPUT_PRIORITY, TX_NO_TIME_SLICE, TX_DONT_START));
+#endif
 
+#ifdef JOYSTICK_ENABLE
     KBD_ASSERT_EQUAL_FUNC(
         TX_SUCCESS, tx_thread_create(&thread_joystick, "thread joystick", thread_joystick_entry, 0, /* param */
                                      thread_joystick_stack, sizeof(thread_joystick_stack), THREAD_JOYSTICK_PRIORITY,
                                      THREAD_JOYSTICK_PRIORITY, TX_NO_TIME_SLICE, TX_DONT_START));
+#endif
 
     KBD_ASSERT_EQUAL_FUNC(TX_SUCCESS,
                           tx_thread_create(&thread_hid_raw, "thread hid raw", thread_hid_raw_entry, 0, /* param */
